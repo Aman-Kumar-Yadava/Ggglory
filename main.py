@@ -583,7 +583,9 @@ async def start_matches(match_mode=MATCH_MODE):
         print('  No eligible squads: each fixed group needs at least two unique accounts in the same region.')
         return
     try:
-        rounds = int(input('  Matches per squad (1–10000): ').strip())
+        _auto = os.environ.get('AUTO_MATCHES', '200')
+        print(f'  Matches per squad (1–10000): {_auto} (auto)')
+        rounds = int(_auto.strip())
         if not 1 <= rounds <= 10000:
             raise ValueError
     except ValueError:
@@ -616,11 +618,16 @@ async def start_matches(match_mode=MATCH_MODE):
 
 
 async def main():
+    auto_choice = os.environ.get('AUTO_CHOICE', '3')
     try:
         while True:
             banner()
-            try: choice=input('  Select: ').strip()
-            except EOFError: break
+            if auto_choice is not None:
+                choice, auto_choice = auto_choice, None
+                print(f'  Select: {choice} (auto)')
+            else:
+                try: choice=input('  Select: ').strip()
+                except EOFError: break
             if choice=='0': break
             if choice=='1':
                 subprocess.run([sys.executable,str(ROOT/'generate_accounts.py')],cwd=str(ROOT),check=False)
